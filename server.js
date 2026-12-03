@@ -1055,8 +1055,11 @@ api.get('/trade', asyncHandler(async (req, res) => {
     where.push('t.region = ?');
     args.push(region);
   }
+  // Limite 5000 comme la Collection privée : le client affiche toute la
+  // liste d'un coup (sans pagination), donc une limite basse tronquait
+  // l'Échange public (100 cartes max, alors que le site en compte 1300+).
   const rows = await db.execute({
-    sql: `${TRADE_SELECT}${where.length ? ' WHERE ' + where.join(' AND ') : ''} ORDER BY t.created_at DESC LIMIT 100`,
+    sql: `${TRADE_SELECT}${where.length ? ' WHERE ' + where.join(' AND ') : ''} ORDER BY t.created_at DESC LIMIT 5000`,
     args,
   });
   res.json({ items: await tradeViews(rows.rows) });
@@ -1098,8 +1101,11 @@ api.get('/trade/user/:userId', asyncHandler(async (req, res) => {
   if (!Number.isInteger(userId)) return res.status(400).json({ error: 'Utilisateur invalide.' });
   const user = await db.execute({ sql: 'SELECT id, username, region FROM users WHERE id = ?', args: [userId] });
   if (!user.rows[0]) return res.status(404).json({ error: 'Utilisateur introuvable.' });
+  // Limite 5000 comme la Collection privée : le client affiche tout le
+  // classeur d'un coup (sans pagination), donc une limite de 500 cartes
+  // cachait le reste du classeur aux visiteurs.
   const rows = await db.execute({
-    sql: `${TRADE_SELECT} WHERE t.user_id = ? AND ${PUBLIC_TRADE_WHERE} ORDER BY t.kind ASC, t.created_at DESC LIMIT 500`,
+    sql: `${TRADE_SELECT} WHERE t.user_id = ? AND ${PUBLIC_TRADE_WHERE} ORDER BY t.kind ASC, t.created_at DESC LIMIT 5000`,
     args: [userId],
   });
   // Non filtré par région (contrairement à /api/trade) : le client applique
