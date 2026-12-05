@@ -9,6 +9,8 @@ let currentConvId = null;
 let currentListing = null;
 let photoDataUrl = null;
 let collectionItems = []; // cartes de la Collection chargées (pour « Publier »)
+let collectionCounts = { trade: 0, want: 0 }; // compteurs exacts (échange + recherchées)
+let collectionLoaded = false; // vrai une fois la collection chargée depuis le serveur
 
 // ---------------------------------------------------------------------------
 // Région (un seul site, filtre par région)
@@ -443,11 +445,15 @@ function rebuildCollectionFilterOptions() {
 async function loadCollection() {
   $('#tradeImportPanel').hidden = !me;
   $('#collectionManualPanel').hidden = !me;
-  if (!me) { collectionItems = []; renderCollection(); return; }
+  $('#collectionDeletePanel').hidden = !me;
+  $('#collectionDeleteConfirm').hidden = true;
+  if (!me) { collectionItems = []; collectionCounts = { trade: 0, want: 0 }; collectionLoaded = false; renderCollection(); return; }
   const params = new URLSearchParams();
   if ($('#collectionQ').value.trim()) params.set('q', $('#collectionQ').value.trim());
   const data = await api('/api/collection?' + params.toString());
   collectionItems = data.items;
+  collectionCounts = data.counts || { trade: 0, want: 0 };
+  collectionLoaded = true;
   rebuildCollectionFilterOptions();
   renderCollection();
 }
@@ -519,6 +525,44 @@ async function importTradeCsv() {
 
 function initTrade() {
   $('#tradeImportBtn').addEventListener('click', importTradeCsv);
+  // Supprimer toute la collection : panneau d'avertissement en ligne
+  // (jamais window.confirm) avec les compteurs exacts, puis suppression
+  // définitive seulement après « Oui, tout supprimer ».
+  $('#collectionDeleteBtn').addEventListener('click', async () => {
+    try {
+      // Si la collection n'a pas encore été chargée, la charger d'abord
+      // pour que les compteurs affichés soient exacts.
+      if (!collectionLoaded) await loadCollection();
+    } catch (e) {
+      flash(e.message, 'danger');
+      return;
+    }
+    const total = collectionCounts.trade + collectionCounts.want;
+    if (total === 0) { flash('Votre collection est déjà vide.', 'danger'); return; }
+    const plural = (n, s) => `${n} ${s}${n > 1 ? 's' : ''}`;
+    $('#collectionDeleteCounts').textContent =
+      `${plural(collectionCounts.trade, 'carte')} à échanger et ${plural(collectionCounts.want, 'carte')} recherchée${collectionCounts.want > 1 ? 's' : ''} seront supprimées.`;
+    $('#collectionDeleteConfirm').hidden = false;
+  });
+  $('#collectionDeleteCancelBtn').addEventListener('click', () => {
+    $('#collectionDeleteConfirm').hidden = true;
+  });
+  $('#collectionDeleteConfirmBtn').addEventListener('click', async () => {
+    const btn = $('#collectionDeleteConfirmBtn');
+    btn.disabled = true;
+    btn.textContent = 'Suppression en cours…';
+    try {
+      const data = await api('/api/collection', { method: 'DELETE' });
+      $('#collectionDeleteConfirm').hidden = true;
+      flash(`Collection supprimée (${data.deleted} carte${data.deleted > 1 ? 's' : ''}). Tu peux réimporter ton CSV ManaBox.`, 'ok');
+      await loadCollection();
+    } catch (e) {
+      flash(e.message, 'danger');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Oui, tout supprimer';
+    }
+  });
   $('#tradeSearchBtn').addEventListener('click', loadTrade);
   $('#tradeQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadTrade(); });
   $('#tradeKind').addEventListener('change', loadTrade);

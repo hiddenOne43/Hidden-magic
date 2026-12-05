@@ -1129,7 +1129,42 @@ api.get('/collection', requireAuth, asyncHandler(async (req, res) => {
     sql: `${TRADE_SELECT} WHERE ${where.join(' AND ')} ORDER BY t.created_at DESC LIMIT 5000`,
     args,
   });
-  res.json({ items: await tradeViews(rows.rows) });
+  // Compteurs exacts de toute la collection (échange + recherchées),
+  // indépendants du filtre de recherche éventuel : ils servent au panneau
+  // de confirmation de la suppression totale.
+  const countRows = await db.execute({
+    sql: `SELECT kind, COUNT(*) AS n FROM trade_items WHERE user_id = ? GROUP BY kind`,
+    args: [req.user.id],
+  });
+  const counts = { trade: 0, want: 0 };
+  for (const r of countRows.rows) {
+    if (r.kind === 'trade') counts.trade = Number(r.n);
+    else if (r.kind === 'want') counts.want = Number(r.n);
+  }
+  res.json({ items: await tradeViews(rows.rows), counts });
+}));
+
+// Supprimer toute la collection (cartes à échanger + cartes recherchées).
+// Irréversible : les choix d'échange sont perdus (au réimport, tout
+// arrive non proposé). Les annonces, conversations et messages ne sont
+// pas touchés ; les conversations liées gardent leur contexte, l'article
+// référencé devient NULL (comme pour la suppression d'une seule carte).
+api.delete('/collection', requireAuth, requireNotBlocked, asyncHandler(async (req, res) => {
+  const countRows = await db.execute({
+    sql: `SELECT kind, COUNT(*) AS n FROM trade_items WHERE user_id = ? GROUP BY kind`,
+    args: [req.user.id],
+  });
+  const counts = { trade: 0, want: 0 };
+  for (const r of countRows.rows) {
+    if (r.kind === 'trade') counts.trade = Number(r.n);
+    else if (r.kind === 'want') counts.want = Number(r.n);
+  }
+  await db.execute({
+    sql: 'UPDATE conversations SET trade_item_id = NULL WHERE trade_item_id IN (SELECT id FROM trade_items WHERE user_id = ?)',
+    args: [req.user.id],
+  });
+  await db.execute({ sql: 'DELETE FROM trade_items WHERE user_id = ?', args: [req.user.id] });
+  res.json({ deleted: counts.trade + counts.want, trade: counts.trade, want: counts.want });
 }));
 
 api.post('/trade/import', requireAuth, requireNotBlocked, asyncHandler(async (req, res) => {

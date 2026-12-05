@@ -170,6 +170,19 @@
       <button class="btn" id="tradeImportBtn" type="button" style="margin-top:.6rem">Importer ma collection ManaBox</button>
       <div id="tradeImportResult" class="meta" style="margin-top:.6rem"></div>
     </div>
+    <div class="panel" id="collectionDeletePanel" hidden>
+      <h2>Supprimer toute ma collection</h2>
+      <p class="meta">Efface définitivement toutes les cartes de votre Collection, y compris celles proposées en échange et vos cartes recherchées. Vos annonces et vos messages ne sont pas touchés.</p>
+      <button class="btn danger" id="collectionDeleteBtn" type="button">Supprimer toute ma collection</button>
+      <div id="collectionDeleteConfirm" hidden style="margin-top:.8rem">
+        <p><strong id="collectionDeleteCounts"></strong></p>
+        <p class="meta">Cette suppression est définitive et vos choix d’échange seront perdus : au prochain import, toutes vos cartes arriveront non proposées en échange.</p>
+        <div class="row">
+          <button class="btn danger" id="collectionDeleteConfirmBtn" type="button">Oui, tout supprimer</button>
+          <button class="btn secondary" id="collectionDeleteCancelBtn" type="button">Annuler</button>
+        </div>
+      </div>
+    </div>
     <div class="panel" id="collectionManualPanel" hidden>
       <h2>Ajouter une carte manuellement</h2>
       <p class="meta">Ajoutez une carte à votre Collection sans réimporter tout votre CSV. La carte n’est pas proposée en échange tant que vous ne la sélectionnez pas ; son image et sa valeur de marché sont retrouvées automatiquement quand c’est possible.</p>
