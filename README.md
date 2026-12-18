@@ -157,3 +157,4 @@ hidden-magic/
 ```
 
 <!-- Redéploiement forcé le 18 décembre 2026 : le service Render gratuit était bloqué en hibernation (erreur 503 hibernate-wake-error). -->
+<!-- Second redéploiement forcé le 18 décembre 2026 : rechute 503 hibernate-wake-error après remise en marche. -->
