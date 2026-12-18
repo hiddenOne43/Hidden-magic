@@ -155,3 +155,5 @@ hidden-magic/
 ├── package.json
 └── README.md
 ```
+
+<!-- Redéploiement forcé le 18 décembre 2026 : le service Render gratuit était bloqué en hibernation (erreur 503 hibernate-wake-error). -->
