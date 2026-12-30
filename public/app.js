@@ -433,6 +433,7 @@ async function loadCollection() {
   $('#tradeImportPanel').hidden = !me;
   $('#collectionManualPanel').hidden = !me;
   $('#collectionDeletePanel').hidden = !me;
+  $('#sellAllPanel').hidden = !me;
   $('#collectionDeleteConfirm').hidden = true;
   if (!me) { collectionItems = []; collectionCounts = { trade: 0, want: 0 }; collectionLoaded = false; renderCollection(); return; }
   const params = new URLSearchParams();
@@ -1065,6 +1066,7 @@ document.addEventListener('click', async (e) => {
 
 $('#searchBtn').addEventListener('click', loadMarket);
 $('#exchangeSearchBtn').addEventListener('click', loadExchange);
+$('#sellAllBtn').addEventListener('click', sellAllCollection);
 $('#exchangeQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadExchange(); });
 $('#searchQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadMarket(); });
 $('#searchCondition').addEventListener('change', loadMarket);
@@ -1105,6 +1107,27 @@ async function loadExchange() {
   const data = await api('/api/trade?' + params.toString());
   $('#exchangeGrid').innerHTML = data.items.map((t) => tradeItemCard(t, 'exchange')).join('');
   $('#exchangeEmpty').hidden = data.items.length > 0;
+}
+
+
+async function sellAllCollection() {
+  const ok = window.confirm('Mettre toutes les cartes de ta collection en vente à 95 % du prix du marché ?\n\nLes cartes déjà en vente et celles sans prix connu seront sautées.');
+  if (!ok) return;
+  const btn = $('#sellAllBtn');
+  btn.disabled = true;
+  btn.textContent = 'Publication en cours…';
+  try {
+    const data = await api('/api/collection/sell-all', { method: 'POST', body: JSON.stringify({}) });
+    flash(`${data.published} carte(s) mise(s) en vente pour un total de ${moneyCad(data.total_cad)} CA.` +
+      (data.skipped_existing ? ` ${data.skipped_existing} déjà en vente, sautée(s).` : '') +
+      (data.skipped_no_price ? ` ${data.skipped_no_price} sans prix connu, sautée(s).` : ''), 'ok');
+    await loadMarket();
+  } catch (err) {
+    flash(err.message, 'danger');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Tout mettre en vente (95 % du prix du marché)';
+  }
 }
 
 // ---------------------------------------------------------------------------

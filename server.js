@@ -1554,6 +1554,53 @@ api.post('/admin/users/:id/unblock', requireAuth, requireAdmin, asyncHandler(asy
 
 
 
+
+// « Tout mettre en vente » : publie toutes les cartes de la collection à
+// 95 % de leur valeur de marché (cache Scryfall). Les cartes sans prix connu
+// et celles déjà en vente (même titre + édition + foil) sont sautées.
+api.post('/collection/sell-all', requireAuth, requireNotBlocked, asyncHandler(async (req, res) => {
+  const rows = await db.execute({
+    sql: `${TRADE_SELECT} WHERE t.user_id = ? AND t.kind = 'trade' ORDER BY t.created_at DESC LIMIT 5000`,
+    args: [req.user.id],
+  });
+  const items = await tradeViews(rows.rows);
+  const existing = await db.execute({
+    sql: "SELECT title, edition, foil FROM listings WHERE user_id = ? AND status = 'active'",
+    args: [req.user.id],
+  });
+  const seen = new Set(existing.rows.map((l) => `${String(l.title).toLowerCase()}|${String(l.edition).toLowerCase()}|${l.foil ? 1 : 0}`));
+  let published = 0;
+  let skippedNoPrice = 0;
+  let skippedExisting = 0;
+  let totalCents = 0;
+  for (const t of items) {
+    if (t.market_cad_approx == null || !(t.market_cad_approx > 0)) { skippedNoPrice += 1; continue; }
+    const edition = t.set_name || t.set_code || '';
+    const key = `${String(t.name).toLowerCase()}|${String(edition).toLowerCase()}|${t.foil ? 1 : 0}`;
+    if (seen.has(key)) { skippedExisting += 1; continue; }
+    const priceCents = Math.max(1, Math.round(t.market_cad_approx * 0.95 * 100));
+    const condition = CONDITIONS.includes(t.condition) ? t.condition : 'Excellent';
+    const language = (t.language === 'EN' || t.language === 'English') ? 'EN' : 'FR';
+    const photo = t.scryfall_id
+      ? `https://api.scryfall.com/cards/${t.scryfall_id}?format=image&version=normal`
+      : null;
+    await db.execute({
+      sql: `INSERT INTO listings (user_id, title, edition, condition, price_cents, language, foil, photo, region, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [req.user.id, t.name, edition, condition, priceCents, language, t.foil ? 1 : 0, photo, req.user.region || DEFAULT_REGION, nowIso()],
+    });
+    seen.add(key);
+    published += 1;
+    totalCents += priceCents;
+  }
+  res.json({
+    published,
+    skipped_no_price: skippedNoPrice,
+    skipped_existing: skippedExisting,
+    total_cad: Math.round(totalCents) / 100,
+  });
+}));
+
 // ---------------------------------------------------------------------------
 // Profils publics : liste des joueurs et page profil (collection, trade,
 // cartes à vendre). La gestion reste privée dans « Ma collection ».
