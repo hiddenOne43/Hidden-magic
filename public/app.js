@@ -1164,7 +1164,6 @@ document.addEventListener('change', async (e) => {
       method: 'POST',
       body: JSON.stringify({ offered }),
     });
-    flash(offered ? 'Carte échangeable : elle est dans la section Échange.' : 'Carte retirée de la section Échange.', 'ok');
     const card = box.closest('.card');
     if (card) {
       const btn = card.querySelector('[data-offer-trade]');
