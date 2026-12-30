@@ -246,6 +246,9 @@ function tradeItemCard(t, context = 'trade') {
     .filter(Boolean).join(' ');
   return `
   <article class="card">
+    ${context === 'collection' && t.kind === 'trade'
+      ? `<label class="offer-check" title="Échangeable : coché = dans la section Échange, décoché = pas dans l’Échange"><input type="checkbox" data-offer-check="${t.id}" ${t.offered ? 'checked' : ''} aria-label="Échangeable"></label>`
+      : ''}
     ${t.scryfall_id
       ? `<a class="trade-img-link" href="https://api.scryfall.com/cards/${encodeURIComponent(t.scryfall_id)}?format=image&version=normal" target="_blank" rel="noopener"><img class="trade-img" src="https://api.scryfall.com/cards/${encodeURIComponent(t.scryfall_id)}?format=image&version=small" alt="${escapeHtml(t.name)}" loading="lazy" onerror="this.remove()"></a>`
       : `<div class="nophoto">⇄</div>`}
@@ -1148,6 +1151,45 @@ async function loadHub() {
     newsEl.innerHTML = '';
   }
 }
+
+
+// Case à cocher « échangeable » dans Ma collection (privée)
+document.addEventListener('change', async (e) => {
+  const box = e.target.closest('[data-offer-check]');
+  if (!box) return;
+  const offered = box.checked ? 1 : 0;
+  box.disabled = true;
+  try {
+    await api(`/api/trade/${box.dataset.offerCheck}/offer`, {
+      method: 'POST',
+      body: JSON.stringify({ offered }),
+    });
+    flash(offered ? 'Carte échangeable : elle est dans la section Échange.' : 'Carte retirée de la section Échange.', 'ok');
+    const card = box.closest('.card');
+    if (card) {
+      const btn = card.querySelector('[data-offer-trade]');
+      if (btn) {
+        btn.dataset.offered = offered ? '0' : '1';
+        btn.textContent = offered ? 'Retirer de l’échange' : 'Proposer en échange';
+      }
+      const metaline = card.querySelector('.metaline');
+      const chip = card.querySelector('.chip.offered');
+      if (offered && !chip && metaline) {
+        const span = document.createElement('span');
+        span.className = 'chip offered';
+        span.textContent = 'En échange';
+        metaline.prepend(span);
+      } else if (!offered && chip) {
+        chip.remove();
+      }
+    }
+  } catch (err) {
+    box.checked = !box.checked;
+    flash(err.message, 'danger');
+  } finally {
+    box.disabled = false;
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Démarrage
