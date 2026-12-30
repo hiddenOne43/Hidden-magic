@@ -1552,6 +1552,81 @@ api.post('/admin/users/:id/unblock', requireAuth, requireAdmin, asyncHandler(asy
   res.json({ ok: true });
 }));
 
+
+// ---------------------------------------------------------------------------
+// Hub : dernières annonces Magic (prochains sets Scryfall + nouvelles RSS).
+// Cache mémoire 1 h ; en cas d'échec d'une source, on sert ce qu'on a.
+// ---------------------------------------------------------------------------
+let hubCache = { at: 0, data: null };
+const HUB_FEEDS = [
+  { source: 'MTG Rocks', url: 'https://mtgrocks.com/feed/' },
+  { source: 'Draftsim', url: 'https://www.draftsim.com/feed/' },
+];
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/<[^>]+>/g, '').trim();
+}
+async function fetchText(url, timeoutMs = 8000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await globalThis.fetch(url, {
+      headers: { 'User-Agent': SCRYFALL_USER_AGENT, Accept: 'application/rss+xml, application/xml, text/xml' },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new Error(`RSS ${res.status}`);
+    return await res.text();
+  } finally { clearTimeout(timer); }
+}
+async function loadHub() {
+  const now = Date.now();
+  if (hubCache.data && now - hubCache.at < 60 * 60 * 1000) return hubCache.data;
+  const sets = [];
+  try {
+    const all = await fetchJson(`${SCRYFALL_API_BASE}/sets`, 8000);
+    const cutoff = new Date(now - 75 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    for (const s of all.data || []) {
+      if (!s.released_at || s.released_at < cutoff) continue;
+      if (s.set_type === 'token' || s.set_type === 'memorabilia') continue;
+      sets.push({
+        name: s.name, code: String(s.code || '').toUpperCase(),
+        released_at: s.released_at, icon: s.icon_svg_uri || null,
+        card_count: s.card_count || null, set_type: s.set_type || null,
+        url: s.scryfall_uri || null,
+        upcoming: s.released_at > new Date(now).toISOString().slice(0, 10),
+      });
+    }
+    sets.sort((a, b) => a.released_at.localeCompare(b.released_at));
+  } catch (_) { /* source indisponible : on sert le reste */ }
+  const news = [];
+  await Promise.all(HUB_FEEDS.map(async (feed) => {
+    try {
+      const xml = await fetchText(feed.url);
+      const items = xml.split(/<item[\s>]/).slice(1, 9);
+      for (const item of items) {
+        const title = decodeEntities((item.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
+        const link = decodeEntities((item.match(/<link>([\s\S]*?)<\/link>/) || [])[1]);
+        const dateRaw = decodeEntities((item.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1]);
+        const ts = Date.parse(dateRaw);
+        if (title && /^https?:\/\//.test(link)) {
+          news.push({ title, link, source: feed.source, date: Number.isNaN(ts) ? null : new Date(ts).toISOString() });
+        }
+      }
+    } catch (_) { /* flux indisponible */ }
+  }));
+  news.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const data = { sets: sets.slice(0, 12), news: news.slice(0, 14), updated_at: new Date(now).toISOString() };
+  if (data.sets.length || data.news.length) hubCache = { at: now, data };
+  return data;
+}
+api.get('/hub', asyncHandler(async (req, res) => {
+  res.json(await loadHub());
+}));
+
 // ---------------------------------------------------------------------------
 // Fichiers statiques + gestion des erreurs
 // ---------------------------------------------------------------------------

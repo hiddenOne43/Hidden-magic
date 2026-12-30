@@ -100,6 +100,7 @@ function showView(name) {
   $$('#mainnav .navbtn').forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
   closeSidebar();
   window.scrollTo({ top: 0 });
+  if (name === 'hub') loadHub();
 }
 
 // ---------------------------------------------------------------------------
@@ -1076,6 +1077,52 @@ $('#searchQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadMa
 $('#searchCondition').addEventListener('change', loadMarket);
 $('#messageForm').addEventListener('submit', sendMessage);
 
+
+// ---------------------------------------------------------------------------
+// Hub : dernières annonces Magic (page d'accueil)
+// ---------------------------------------------------------------------------
+let hubLoaded = false;
+async function loadHub() {
+  if (hubLoaded) return;
+  hubLoaded = true;
+  const setsEl = $('#hubSets');
+  const newsEl = $('#hubNews');
+  try {
+    const data = await api('/api/hub');
+    const fmtDate = (iso) => {
+      const d = new Date(iso + (iso.length === 10 ? 'T12:00:00' : ''));
+      return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+    };
+    if (data.sets && data.sets.length) {
+      setsEl.innerHTML = data.sets.map((s) => `
+        <a class="hub-set" href="${escapeHtml(s.url || '#')}" target="_blank" rel="noopener">
+          ${s.icon ? `<img class="hub-set-icon" src="${escapeHtml(s.icon)}" alt="" loading="lazy">` : '<span class="hub-set-icon"></span>'}
+          <span class="hub-set-body">
+            <strong>${escapeHtml(s.name)}</strong>
+            <span class="meta">${escapeHtml(s.code)} · ${s.upcoming ? 'Sortie le ' : 'Sorti le '}${fmtDate(s.released_at)}${s.card_count ? ` · ${s.card_count} cartes` : ''}</span>
+          </span>
+          ${s.upcoming ? '<span class="chip offered">À venir</span>' : ''}
+        </a>`).join('');
+    } else {
+      setsEl.innerHTML = '<p class="meta">Aucun set à afficher pour le moment.</p>';
+    }
+    if (data.news && data.news.length) {
+      newsEl.innerHTML = data.news.map((n) => `
+        <a class="hub-news" href="${escapeHtml(n.link)}" target="_blank" rel="noopener">
+          <strong>${escapeHtml(n.title)}</strong>
+          <span class="meta">${escapeHtml(n.source)}${n.date ? ' · ' + fmtDate(n.date.slice(0, 10)) : ''}</span>
+        </a>`).join('');
+    } else {
+      newsEl.innerHTML = '<p class="meta">Aucune nouvelle pour le moment.</p>';
+    }
+    if (data.updated_at) $('#hubUpdated').textContent = 'Mis à jour le ' + fmtDate(data.updated_at.slice(0, 10)) + ' · Sources : Scryfall, MTG Rocks, Draftsim';
+  } catch (_) {
+    hubLoaded = false;
+    setsEl.innerHTML = '<p class="meta">Impossible de charger les annonces pour le moment. Réessaie dans un instant.</p>';
+    newsEl.innerHTML = '';
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Démarrage
 // ---------------------------------------------------------------------------
@@ -1086,5 +1133,6 @@ $('#messageForm').addEventListener('submit', sendMessage);
   await initPublish();
   initTrade();
   await refreshMe();
+  loadHub();
   await loadMarket();
 })();

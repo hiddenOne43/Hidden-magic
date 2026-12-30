@@ -12,7 +12,7 @@
 <body>
 <header class="topbar">
   <button id="menuBtn" class="menu-btn" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar">☰</button>
-  <a class="brand" href="#" data-nav="market">Hidden Magic<small id="brandRegion">Rouyn-Noranda · MTG</small></a>
+  <a class="brand" href="#" data-nav="hub">Hidden Magic<small id="brandRegion">Rouyn-Noranda · MTG</small></a>
 </header>
 
 <aside id="sidebar" aria-label="Menu de navigation">
@@ -21,7 +21,8 @@
     <button id="sidebarClose" class="menu-btn" aria-label="Fermer le menu">✕</button>
   </div>
   <nav id="mainnav">
-    <button class="navbtn active" data-nav="market">Marché</button>
+    <button class="navbtn active" data-nav="hub">Hub</button>
+    <button class="navbtn" data-nav="market">Marché</button>
     <button class="navbtn" data-nav="trade">Échange</button>
     <button class="navbtn" data-nav="collection" data-auth style="display:none">Collection</button>
     <button class="navbtn" data-nav="publish" data-auth style="display:none">Publier</button>
@@ -47,8 +48,26 @@
   <div id="blockedBanner" class="notice danger" hidden></div>
   <div id="flash"></div>
 
+  <!-- Hub : dernières annonces Magic (page d'accueil) -->
+  <section class="view active" id="view-hub">
+    <div class="hero">
+      <div class="mana-pips" aria-hidden="true"><span class="pip w">W</span><span class="pip u">U</span><span class="pip b">B</span><span class="pip r">R</span><span class="pip g">G</span></div>
+      <h1>Le Hub Magic</h1>
+      <p>Les dernières annonces Magic: The Gathering : prochains sets, sorties récentes et nouvelles de la communauté. Mis à jour automatiquement.</p>
+    </div>
+    <div class="panel">
+      <h2>Prochains sets et sorties récentes</h2>
+      <div id="hubSets" class="hub-sets"><p class="meta">Chargement…</p></div>
+    </div>
+    <div class="panel">
+      <h2>Dernières nouvelles</h2>
+      <div id="hubNews"><p class="meta">Chargement…</p></div>
+    </div>
+    <p class="meta" id="hubUpdated"></p>
+  </section>
+
   <!-- Marché -->
-  <section class="view active" id="view-market">
+  <section class="view" id="view-market">
     <div class="hero">
       <div class="mana-pips" aria-hidden="true"><span class="pip w">W</span><span class="pip u">U</span><span class="pip b">B</span><span class="pip r">R</span><span class="pip g">G</span></div>
       <h1 id="marketHeroTitle">Le marché des mages de Rouyn-Noranda</h1>
