@@ -1,17 +1,17 @@
-/* Hidden Magic — style sombre et fantastique, mobile d'abord. */
+/* Hidden Magic — thème Magic: The Gathering, noir primaire et vert secondaire (mana vert), mobile d'abord. */
 :root {
-  --bg: #14101c;
-  --bg-2: #1d1626;
-  --card: #241b31;
-  --card-2: #2d2240;
-  --border: #453a5e;
-  --gold: #d9a441;
-  --gold-soft: #f0c96a;
-  --ember: #e0653a;
-  --text: #f2ecdf;
-  --muted: #b8aecb;
+  --bg: #070907;
+  --bg-2: #0d120d;
+  --card: #121a12;
+  --card-2: #182418;
+  --border: #2e4a2e;
+  --gold: #1f9d55;
+  --gold-soft: #4ade80;
+  --ember: #16a34a;
+  --text: #e8f5e9;
+  --muted: #9db8a4;
   --danger: #e05252;
-  --ok: #7fc97f;
+  --ok: #4ade80;
   --serif: "Cinzel", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -44,7 +44,7 @@ label { display: block; font-size: .9rem; color: var(--muted); margin: .7rem 0 .
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: .6rem;
   padding: .7rem .9rem;
-  background: linear-gradient(180deg, #1d1626, #171222);
+  background: linear-gradient(180deg, #0d120d, #070907);
   border-bottom: 1px solid var(--border);
 }
 .brand { font-size: 1.35rem; color: var(--gold); text-decoration: none; font-weight: 700; white-space: nowrap; }
@@ -97,7 +97,7 @@ main { max-width: 960px; margin: 0 auto; padding: 1rem .9rem 4rem; }
 .view { display: none; }
 .view.active { display: block; }
 .hero {
-  background: radial-gradient(120% 160% at 50% 0%, #3a2350 0%, var(--bg-2) 60%);
+  background: radial-gradient(120% 160% at 50% 0%, #14532d 0%, var(--bg-2) 60%);
   border: 1px solid var(--border); border-radius: 16px;
   padding: 1.2rem 1.1rem; margin-bottom: 1rem;
 }
@@ -113,7 +113,7 @@ main { max-width: 960px; margin: 0 auto; padding: 1rem .9rem 4rem; }
 }
 .card img, .card .nophoto {
   width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;
-  background: linear-gradient(135deg, #3a2350, #241b31);
+  background: linear-gradient(135deg, #14532d, #121a12);
 }
 .card img.trade-img { aspect-ratio: 63 / 88; }
 .card a.trade-img-link { display: block; }
@@ -130,12 +130,12 @@ main { max-width: 960px; margin: 0 auto; padding: 1rem .9rem 4rem; }
   padding: 0 .5rem; font-size: .78rem; color: var(--muted); background: var(--bg-2);
 }
 .chip.sold { color: #fff; background: #5a2b2b; border-color: #7a3a3a; }
-.chip.want { color: var(--gold-soft); border-color: var(--gold); background: #2c2210; }
-.chip.offered { color: var(--gold-soft); border-color: var(--gold); background: #2c2210; }
+.chip.want { color: var(--gold-soft); border-color: var(--gold); background: #0f2a18; }
+.chip.offered { color: var(--gold-soft); border-color: var(--gold); background: #0f2a18; }
 .chip.reported { color: #fff; background: var(--danger); border-color: var(--danger); font-weight: 700; }
 .card-actions { display: flex; gap: .4rem; margin-top: .5rem; flex-wrap: wrap; }
 .btn {
-  border: 1px solid var(--gold); background: var(--gold); color: #241708;
+  border: 1px solid var(--gold); background: var(--gold); color: #04150a;
   border-radius: 999px; padding: .55rem 1rem; font-weight: 700; font-size: .95rem;
 }
 .btn.secondary { background: transparent; color: var(--gold-soft); border-color: var(--border); }
@@ -145,7 +145,7 @@ main { max-width: 960px; margin: 0 auto; padding: 1rem .9rem 4rem; }
 .btn.block { width: 100%; margin-top: .8rem; }
 .empty { text-align: center; color: var(--muted); padding: 2.5rem 1rem; border: 1px dashed var(--border); border-radius: 14px; }
 .notice {
-  border: 1px solid var(--gold); background: #2c2210; color: var(--gold-soft);
+  border: 1px solid var(--gold); background: #0f2a18; color: var(--gold-soft);
   border-radius: 12px; padding: .8rem 1rem; margin-bottom: 1rem;
 }
 .notice.danger { border-color: var(--danger); background: #331616; color: #ffd2d2; }
@@ -161,7 +161,7 @@ th { color: var(--muted); font-weight: 600; }
 .report .meta { font-size: .85rem; color: var(--muted); }
 .thread { display: flex; flex-direction: column; gap: .5rem; margin: 1rem 0; max-height: 55vh; overflow-y: auto; }
 .msg { max-width: 82%; padding: .6rem .8rem; border-radius: 14px; background: var(--card-2); border: 1px solid var(--border); }
-.msg.mine { align-self: flex-end; background: #4a3410; border-color: var(--gold); }
+.msg.mine { align-self: flex-end; background: #14532d; border-color: var(--gold); }
 .msg .who { font-size: .75rem; color: var(--muted); margin-bottom: .15rem; }
 .msg .when { font-size: .72rem; color: var(--muted); margin-top: .2rem; }
 .msg .report-link { background: none; border: none; color: var(--muted); font-size: .75rem; padding: .2rem 0 0; text-decoration: underline; }
@@ -177,3 +177,19 @@ footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 1.
   .hero h1 { font-size: 2rem; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 }
+
+/* Pastilles de mana (WUBRG) dans le hero du Marché */
+.mana-pips { display: flex; gap: .4rem; margin-bottom: .6rem; }
+.mana-pips .pip {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-weight: 700; font-size: .85rem;
+  border: 2px solid rgba(0,0,0,.55); box-shadow: 0 0 0 1px rgba(255,255,255,.15), 0 2px 6px rgba(0,0,0,.5);
+}
+.mana-pips .pip.w { background: #f8f6d8; color: #5a4a1f; }
+.mana-pips .pip.u { background: #0e68ab; color: #eaf6ff; }
+.mana-pips .pip.b { background: #150b00; color: #cbc2bf; border-color: #3a2f2a; }
+.mana-pips .pip.r { background: #d3202a; color: #fff0f0; }
+.mana-pips .pip.g { background: #00733e; color: #eafff2; box-shadow: 0 0 10px rgba(74,222,128,.65); }
+.hero { box-shadow: inset 0 0 0 1px rgba(74,222,128,.12), 0 0 24px rgba(0,115,62,.25); }
+.card:hover { border-color: var(--gold); }
