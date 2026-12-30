@@ -1553,6 +1553,56 @@ api.post('/admin/users/:id/unblock', requireAuth, requireAdmin, asyncHandler(asy
 }));
 
 
+
+// ---------------------------------------------------------------------------
+// Profils publics : liste des joueurs et page profil (collection, trade,
+// cartes à vendre). La gestion reste privée dans « Ma collection ».
+// ---------------------------------------------------------------------------
+api.get('/profiles', asyncHandler(async (req, res) => {
+  const rows = await db.execute({
+    sql: `SELECT u.id, u.username, u.region,
+                 (SELECT COUNT(*) FROM trade_items t WHERE t.user_id = u.id AND t.kind = 'trade') AS collection_count,
+                 (SELECT COUNT(*) FROM trade_items t WHERE t.user_id = u.id AND t.kind = 'trade' AND t.offered = 1) AS trade_count,
+                 (SELECT COUNT(*) FROM trade_items t WHERE t.user_id = u.id AND t.kind = 'want') AS want_count,
+                 (SELECT COUNT(*) FROM listings l WHERE l.user_id = u.id AND l.status = 'active') AS listing_count
+          FROM users u WHERE u.is_blocked = 0
+          ORDER BY collection_count DESC, u.username ASC LIMIT 500`,
+    args: [],
+  });
+  res.json({
+    profiles: rows.rows.map((r) => ({
+      id: r.id, username: r.username, region: r.region || DEFAULT_REGION,
+      collection_count: Number(r.collection_count), trade_count: Number(r.trade_count),
+      want_count: Number(r.want_count), listing_count: Number(r.listing_count),
+    })),
+  });
+}));
+
+api.get('/profiles/:id', asyncHandler(async (req, res) => {
+  const userId = Number(req.params.id);
+  if (!Number.isInteger(userId)) return res.status(400).json({ error: 'Utilisateur invalide.' });
+  const user = await db.execute({ sql: 'SELECT id, username, region FROM users WHERE id = ? AND is_blocked = 0', args: [userId] });
+  if (!user.rows[0]) return res.status(404).json({ error: 'Utilisateur introuvable.' });
+  const collection = await db.execute({
+    sql: `${TRADE_SELECT} WHERE t.user_id = ? AND t.kind = 'trade' ORDER BY t.created_at DESC LIMIT 5000`,
+    args: [userId],
+  });
+  const trade = await db.execute({
+    sql: `${TRADE_SELECT} WHERE t.user_id = ? AND ${PUBLIC_TRADE_WHERE} ORDER BY t.kind ASC, t.created_at DESC LIMIT 5000`,
+    args: [userId],
+  });
+  const listings = await db.execute({
+    sql: `${LISTING_SELECT} WHERE l.user_id = ? AND l.status = 'active' ORDER BY l.created_at DESC LIMIT 500`,
+    args: [userId],
+  });
+  res.json({
+    user: { id: user.rows[0].id, username: user.rows[0].username, region: user.rows[0].region || DEFAULT_REGION },
+    collection: await tradeViews(collection.rows),
+    trade: await tradeViews(trade.rows),
+    listings: listings.rows.map(listingView),
+  });
+}));
+
 // ---------------------------------------------------------------------------
 // Hub : dernières annonces Magic (prochains sets Scryfall + nouvelles RSS).
 // Cache mémoire 1 h ; en cas d'échec d'une source, on sert ce qu'on a.

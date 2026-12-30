@@ -22,8 +22,10 @@
   </div>
   <nav id="mainnav">
     <button class="navbtn active" data-nav="hub">Hub</button>
-    <button class="navbtn" data-nav="market">Marché</button>
-    <button class="navbtn" data-nav="collection">Collection</button>
+    <button class="navbtn" data-nav="collection">Ma collection</button>
+    <button class="navbtn" data-nav="profiles">Collection</button>
+    <button class="navbtn" data-nav="market">Vente</button>
+    <button class="navbtn" data-nav="exchange">Échange</button>
     <button class="navbtn" data-nav="messages" data-auth style="display:none">Messages</button>
     <button class="navbtn" data-nav="admin" data-admin style="display:none">Admin <span class="badge-count" id="adminBadge" hidden>0</span></button>
   </nav>
@@ -68,7 +70,7 @@
   <section class="view" id="view-market">
     <div class="hero">
       <div class="mana-pips" aria-hidden="true"><span class="pip w">W</span><span class="pip u">U</span><span class="pip b">B</span><span class="pip r">R</span><span class="pip g">G</span></div>
-      <h1 id="marketHeroTitle">Le marché des mages de Rouyn-Noranda</h1>
+      <h1 id="marketHeroTitle">Cartes à vendre</h1>
       <p>Achetez et vendez vos cartes Magic: The Gathering entre joueurs d’ici. Échange en personne, aucun paiement en ligne.</p>
       <div class="searchbar">
         <input id="searchQ" type="search" placeholder="Rechercher une carte, une édition, un vendeur…" aria-label="Rechercher">
@@ -85,6 +87,55 @@
     </div>
     <div id="listingGrid" class="grid"></div>
     <div id="marketEmpty" class="empty" hidden>Aucune annonce pour le moment. Soyez le premier à publier une carte !</div>
+  </section>
+
+
+  <!-- Collection : profils des joueurs -->
+  <section class="view" id="view-profiles">
+    <div class="hero">
+      <h1>Collection des joueurs</h1>
+      <p>Touchez un profil pour regarder sa collection, ses cartes à échanger et ses cartes à vendre.</p>
+    </div>
+    <div id="profileList"></div>
+    <div id="profilesEmpty" class="empty" hidden>Aucun joueur pour le moment.</div>
+  </section>
+
+  <!-- Profil d'un joueur -->
+  <section class="view" id="view-profile">
+    <button class="btn secondary small" data-nav="profiles">← Retour aux profils</button>
+    <div class="hero" style="margin-top:1rem">
+      <h1 id="profileName">Profil</h1>
+      <p id="profileMeta"></p>
+    </div>
+    <div class="panel">
+      <h2>Sa collection</h2>
+      <div id="profileCollection" class="grid"></div>
+      <p class="meta" id="profileCollectionEmpty" hidden>Aucune carte dans sa collection.</p>
+    </div>
+    <div class="panel">
+      <h2>Son trade</h2>
+      <div id="profileTrade" class="grid"></div>
+      <p class="meta" id="profileTradeEmpty" hidden>Aucune carte à échanger ou recherchée.</p>
+    </div>
+    <div class="panel">
+      <h2>Ses cartes à vendre</h2>
+      <div id="profileListings" class="grid"></div>
+      <p class="meta" id="profileListingsEmpty" hidden>Aucune carte à vendre.</p>
+    </div>
+  </section>
+
+  <!-- Échange public : toutes les cartes échangeables -->
+  <section class="view" id="view-exchange">
+    <div class="hero">
+      <h1>Cartes à échanger</h1>
+      <p>Toutes les cartes sélectionnées comme échangeables par les joueurs. Proposez un échange par messagerie privée.</p>
+      <div class="searchbar">
+        <input id="exchangeQ" type="search" placeholder="Rechercher une carte, une édition, un joueur…" aria-label="Rechercher dans l’échange">
+        <button class="btn" id="exchangeSearchBtn">Rechercher</button>
+      </div>
+    </div>
+    <div id="exchangeGrid" class="grid"></div>
+    <div id="exchangeEmpty" class="empty" hidden>Aucune carte à échanger pour le moment.</div>
   </section>
 
   <!-- Échange -->

@@ -214,3 +214,6 @@ footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 1.
   font: inherit; font-weight: 600;
 }
 .subtab.active { background: var(--gold); color: #04150a; border-color: var(--gold); }
+
+/* Profils des joueurs */
+.profile-card { width: 100%; text-align: left; margin-bottom: .5rem; cursor: pointer; font: inherit; }

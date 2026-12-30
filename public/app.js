@@ -41,7 +41,7 @@ function applyRegionName() {
   const brand = $('#brandRegion');
   if (brand) brand.textContent = `${r.short} · MTG`;
   const hero = $('#marketHeroTitle');
-  if (hero) hero.textContent = `Le marché des mages de ${r.long}`;
+  if (hero) hero.textContent = `Cartes à vendre — ${r.long}`;
   const foot = $('#siteFooter');
   if (foot) foot.innerHTML = `Hidden Magic — marché communautaire de ${r.long}.<br>Aucun paiement en ligne : les échanges se concluent en personne.`;
   const meta = document.querySelector('meta[name="description"]');
@@ -97,7 +97,7 @@ function showView(name) {
   $$('.view').forEach((v) => v.classList.remove('active'));
   const el = document.getElementById('view-' + name);
   if (el) el.classList.add('active');
-  const navName = ['collection', 'trade', 'publish'].includes(name) ? 'collection' : name;
+  const navName = ['collection', 'trade', 'publish'].includes(name) ? 'collection' : (name === 'profile' ? 'profiles' : name);
   $$('#mainnav .navbtn').forEach((b) => b.classList.toggle('active', b.dataset.nav === navName));
   $$('.subtab').forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
   closeSidebar();
@@ -944,9 +944,14 @@ document.addEventListener('click', async (e) => {
     if (view === 'admin') await loadAdmin();
     if (view === 'trade') await loadTrade();
     if (view === 'collection') await loadCollection();
+    if (view === 'profiles') await loadProfiles();
+    if (view === 'exchange') await loadExchange();
+    if (view === 'market') await loadMarket();
     showView(view);
     return;
   }
+  const viewProfile = e.target.closest('[data-view-profile]');
+  if (viewProfile) { await openProfile(Number(viewProfile.dataset.viewProfile)); return; }
   const contactTrade = e.target.closest('[data-contact-trade]');
   if (contactTrade) {
     try {
@@ -1056,10 +1061,48 @@ document.addEventListener('click', async (e) => {
 });
 
 $('#searchBtn').addEventListener('click', loadMarket);
+$('#exchangeSearchBtn').addEventListener('click', loadExchange);
+$('#exchangeQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadExchange(); });
 $('#searchQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadMarket(); });
 $('#searchCondition').addEventListener('change', loadMarket);
 $('#messageForm').addEventListener('submit', sendMessage);
 
+
+
+// ---------------------------------------------------------------------------
+// Collection publique : profils, profil d'un joueur, Échange public
+// ---------------------------------------------------------------------------
+async function loadProfiles() {
+  const data = await api('/api/profiles');
+  $('#profileList').innerHTML = data.profiles.map((p) => `
+    <button class="conv profile-card" data-view-profile="${p.id}">
+      <strong>${escapeHtml(p.username)}</strong><br>
+      <span class="meta">${escapeHtml(p.region)} · ${p.collection_count} carte${p.collection_count > 1 ? 's' : ''} en collection · ${p.trade_count} à échanger · ${p.want_count} recherchée${p.want_count > 1 ? 's' : ''} · ${p.listing_count} à vendre</span>
+    </button>`).join('');
+  $('#profilesEmpty').hidden = data.profiles.length > 0;
+}
+
+async function openProfile(userId) {
+  const data = await api(`/api/profiles/${userId}`);
+  $('#profileName').textContent = data.user.username;
+  $('#profileMeta').textContent = data.user.region;
+  $('#profileCollection').innerHTML = data.collection.map((t) => tradeItemCard(t, 'profile')).join('');
+  $('#profileCollectionEmpty').hidden = data.collection.length > 0;
+  $('#profileTrade').innerHTML = data.trade.map((t) => tradeItemCard(t, 'profile')).join('');
+  $('#profileTradeEmpty').hidden = data.trade.length > 0;
+  $('#profileListings').innerHTML = data.listings.map(listingCard).join('');
+  $('#profileListingsEmpty').hidden = data.listings.length > 0;
+  showView('profile');
+}
+
+async function loadExchange() {
+  const params = new URLSearchParams({ kind: 'trade', region: getRegionFilter() });
+  const q = $('#exchangeQ').value.trim();
+  if (q) params.set('q', q);
+  const data = await api('/api/trade?' + params.toString());
+  $('#exchangeGrid').innerHTML = data.items.map((t) => tradeItemCard(t, 'exchange')).join('');
+  $('#exchangeEmpty').hidden = data.items.length > 0;
+}
 
 // ---------------------------------------------------------------------------
 // Hub : dernières annonces Magic (page d'accueil)
