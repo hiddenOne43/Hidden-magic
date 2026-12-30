@@ -23,9 +23,7 @@
   <nav id="mainnav">
     <button class="navbtn active" data-nav="hub">Hub</button>
     <button class="navbtn" data-nav="market">Marché</button>
-    <button class="navbtn" data-nav="trade">Échange</button>
-    <button class="navbtn" data-nav="collection" data-auth style="display:none">Collection</button>
-    <button class="navbtn" data-nav="publish" data-auth style="display:none">Publier</button>
+    <button class="navbtn" data-nav="collection">Collection</button>
     <button class="navbtn" data-nav="messages" data-auth style="display:none">Messages</button>
     <button class="navbtn" data-nav="admin" data-admin style="display:none">Admin <span class="badge-count" id="adminBadge" hidden>0</span></button>
   </nav>
@@ -91,6 +89,7 @@
 
   <!-- Échange -->
   <section class="view" id="view-trade">
+    <div class="subtabs" role="tablist"><button class="subtab" data-nav="collection">1. Collection</button><button class="subtab active" data-nav="trade">2. Trade</button><button class="subtab" data-nav="publish">3. Vente</button></div>
     <div class="hero">
       <h1>Échangez vos cartes</h1>
       <p>Publiez votre collection à échanger et consultez celle des autres joueurs. Proposez un échange par messagerie privée — aucun paiement en ligne.</p>
@@ -177,6 +176,7 @@
 
   <!-- Collection -->
   <section class="view" id="view-collection">
+    <div class="subtabs" role="tablist"><button class="subtab active" data-nav="collection">1. Collection</button><button class="subtab" data-nav="trade">2. Trade</button><button class="subtab" data-nav="publish">3. Vente</button></div>
     <div class="hero">
       <h1>Ma collection</h1>
       <p>Toutes vos cartes importées. Choisissez celles que vous proposez en échange : elles apparaîtront alors dans la section Échange, visibles par tous les joueurs.</p>
@@ -320,6 +320,7 @@
 
   <!-- Publier -->
   <section class="view" id="view-publish">
+    <div class="subtabs" role="tablist"><button class="subtab" data-nav="collection">1. Collection</button><button class="subtab" data-nav="trade">2. Trade</button><button class="subtab active" data-nav="publish">3. Vente</button></div>
     <div class="panel">
       <h2>Publier une annonce</h2>
       <p class="meta">Votre annonce sera visible immédiatement dans le marché.</p>

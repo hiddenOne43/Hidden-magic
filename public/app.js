@@ -97,7 +97,9 @@ function showView(name) {
   $$('.view').forEach((v) => v.classList.remove('active'));
   const el = document.getElementById('view-' + name);
   if (el) el.classList.add('active');
-  $$('#mainnav .navbtn').forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
+  const navName = ['collection', 'trade', 'publish'].includes(name) ? 'collection' : name;
+  $$('#mainnav .navbtn').forEach((b) => b.classList.toggle('active', b.dataset.nav === navName));
+  $$('.subtab').forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
   closeSidebar();
   window.scrollTo({ top: 0 });
   if (name === 'hub') loadHub();
@@ -950,7 +952,9 @@ document.addEventListener('click', async (e) => {
   const nav = e.target.closest('[data-nav]');
   if (nav) {
     e.preventDefault();
-    const view = nav.dataset.nav;
+    let view = nav.dataset.nav;
+    // Onglet Collection sans connexion : on ouvre la section Trade (publique).
+    if (view === 'collection' && !me && nav.classList.contains('navbtn')) view = 'trade';
     if ((view === 'publish' || view === 'messages' || view === 'admin' || view === 'collection') && !me) {
       flash('Connectez-vous d’abord.', 'danger');
       showView('account');
