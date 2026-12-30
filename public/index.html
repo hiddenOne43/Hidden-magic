@@ -89,10 +89,10 @@
 
   <!-- Échange -->
   <section class="view" id="view-trade">
-    <div class="subtabs" role="tablist"><button class="subtab" data-nav="collection">1. Collection (privée)</button><button class="subtab active" data-nav="trade">2. Trade (public)</button><button class="subtab" data-nav="publish">3. Vente (publique)</button></div>
+    <div class="subtabs" role="tablist"><button class="subtab" data-nav="collection">1. Collection (privée)</button><button class="subtab active" data-nav="trade">2. Trade (privée)</button><button class="subtab" data-nav="publish">3. Vente (privée)</button></div>
     <div class="hero">
-      <h1>Échangez vos cartes</h1>
-      <p>Publiez votre collection à échanger et consultez celle des autres joueurs. Proposez un échange par messagerie privée — aucun paiement en ligne.</p>
+      <h1>Mes cartes à échanger</h1>
+      <p>Vos cartes proposées en échange et vos cartes recherchées. Cette section est privée : vous ne voyez que vos propres cartes.</p>
       <p class="meta">Valeurs indicatives du marché (TCGplayer via Scryfall, conversion approximative en $ CA, mises à jour chaque jour).</p>
     </div>
     <p class="meta" id="tradeLoginHint">Connectez-vous pour ajouter des cartes à échanger.</p>
@@ -156,13 +156,8 @@
         <button class="btn block" type="submit">Ajouter à l’échange</button>
       </form>
     </div>
-    <div class="panel">
-      <h2>Classeurs des joueurs</h2>
-      <div id="tradeBinders"></div>
-    </div>
-    <div id="tradeBinderBar" class="notice" hidden></div>
     <div class="searchbar">
-      <input id="tradeQ" type="search" placeholder="Rechercher une carte, une édition, un joueur…" aria-label="Rechercher dans l’échange">
+      <input id="tradeQ" type="search" placeholder="Rechercher dans mes cartes…" aria-label="Rechercher dans l’échange">
       <select id="tradeKind" aria-label="Filtrer par type">
         <option value="">Tout</option>
         <option value="trade">À échanger</option>
@@ -176,7 +171,7 @@
 
   <!-- Collection -->
   <section class="view" id="view-collection">
-    <div class="subtabs" role="tablist"><button class="subtab active" data-nav="collection">1. Collection (privée)</button><button class="subtab" data-nav="trade">2. Trade (public)</button><button class="subtab" data-nav="publish">3. Vente (publique)</button></div>
+    <div class="subtabs" role="tablist"><button class="subtab active" data-nav="collection">1. Collection (privée)</button><button class="subtab" data-nav="trade">2. Trade (privée)</button><button class="subtab" data-nav="publish">3. Vente (privée)</button></div>
     <div class="hero">
       <h1>Ma collection</h1>
       <p>Toutes vos cartes importées. Choisissez celles que vous proposez en échange : elles apparaîtront alors dans la section Échange, visibles par tous les joueurs.</p>
@@ -320,7 +315,7 @@
 
   <!-- Publier -->
   <section class="view" id="view-publish">
-    <div class="subtabs" role="tablist"><button class="subtab" data-nav="collection">1. Collection (privée)</button><button class="subtab" data-nav="trade">2. Trade (public)</button><button class="subtab active" data-nav="publish">3. Vente (publique)</button></div>
+    <div class="subtabs" role="tablist"><button class="subtab" data-nav="collection">1. Collection (privée)</button><button class="subtab" data-nav="trade">2. Trade (privée)</button><button class="subtab active" data-nav="publish">3. Vente (privée)</button></div>
     <div class="panel">
       <h2>Publier une annonce</h2>
       <p class="meta">Votre annonce sera visible immédiatement dans le marché.</p>

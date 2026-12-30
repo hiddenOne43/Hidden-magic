@@ -292,43 +292,24 @@ async function loadBinders() {
 }
 
 async function loadTrade() {
+  // Section Trade privée : on ne voit que ses propres cartes.
   $('#tradeManualPanel').hidden = !me;
   $('#tradeLoginHint').hidden = !!me;
-  await loadBinders();
+  const bindersPanel = $('#tradeBindersPanel');
+  if (bindersPanel) bindersPanel.hidden = true;
+  const bar = $('#tradeBinderBar');
+  if (bar) bar.hidden = true;
+  if (!me) {
+    $('#tradeGrid').innerHTML = '';
+    $('#tradeEmpty').hidden = false;
+    return;
+  }
   const q = $('#tradeQ').value.trim().toLowerCase();
   const kind = $('#tradeKind').value;
-  const region = getRegionFilter();
-  let items;
-  let binderName = null;
-  let binderRegion = null;
-  if (tradeBinderUserId) {
-    const data = await api(`/api/trade/user/${tradeBinderUserId}`);
-    binderName = data.user.username;
-    binderRegion = data.user.region || null;
-    items = data.items;
-  } else {
-    const params = new URLSearchParams();
-    if ($('#tradeQ').value.trim()) params.set('q', $('#tradeQ').value.trim());
-    if (kind) params.set('kind', kind);
-    params.set('region', region);
-    const data = await api('/api/trade?' + params.toString());
-    items = data.items;
-  }
-  if (tradeBinderUserId) {
-    // Filtres appliqués côté client sur le classeur d'un joueur
-    // (/api/trade/user/:id n'est pas filtré par région côté serveur).
-    items = items.filter((t) =>
-      (!kind || t.kind === kind) &&
-      (region === 'all' || t.region === region) &&
-      (!q || t.name.toLowerCase().includes(q) || (t.set_name || '').toLowerCase().includes(q) || t.seller.toLowerCase().includes(q)));
-  }
-  const bar = $('#tradeBinderBar');
-  if (tradeBinderUserId) {
-    bar.hidden = false;
-    bar.innerHTML = `Classeur de <strong>${escapeHtml(binderName || '')}</strong>${binderRegion ? ` — ${escapeHtml(binderRegion)}` : ''} — <button class="btn secondary small" data-trade-all>Voir tous les échanges</button>`;
-  } else {
-    bar.hidden = true;
-  }
+  const data = await api(`/api/trade/user/${me.id}`);
+  const items = (data.items || []).filter((t) =>
+    (!kind || t.kind === kind) &&
+    (!q || t.name.toLowerCase().includes(q) || (t.set_name || '').toLowerCase().includes(q)));
   $('#tradeGrid').innerHTML = items.map((t) => tradeItemCard(t, 'trade')).join('');
   $('#tradeEmpty').hidden = items.length > 0;
 }
@@ -953,9 +934,7 @@ document.addEventListener('click', async (e) => {
   if (nav) {
     e.preventDefault();
     let view = nav.dataset.nav;
-    // Onglet Collection sans connexion : on ouvre la section Trade (publique).
-    if (view === 'collection' && !me && nav.classList.contains('navbtn')) view = 'trade';
-    if ((view === 'publish' || view === 'messages' || view === 'admin' || view === 'collection') && !me) {
+    if ((view === 'publish' || view === 'messages' || view === 'admin' || view === 'collection' || view === 'trade') && !me) {
       flash('Connectez-vous d’abord.', 'danger');
       showView('account');
       return;
